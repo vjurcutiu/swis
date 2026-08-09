@@ -1,0 +1,28 @@
+# Local secrets
+.env
+.env.local
+.env.*.local
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build output
+build/
+dist/
+*.egg-info/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local working material that is not part of this prototype
+zips/
+leads.csv
