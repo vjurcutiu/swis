@@ -1,0 +1,93 @@
+{
+  "name": "SwissQuote - Controlled HVAC Quote",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "swiss-hvac-quote",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "69c98391-9e70-405d-b83f-9a797081603b",
+      "name": "Quote Request Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        0
+      ],
+      "webhookId": "1af0f814-7386-4b27-9885-ef772176828d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://quote-api:8000/api/quotes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { request_text: $json.body?.request_text || $json.request_text, labor_hours: $json.body?.labor_hours ?? null, include_travel: $json.body?.include_travel ?? true } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "14c6a8c1-8ebd-4b09-bfa4-49c8b8c09280",
+      "name": "Create Controlled Quote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "0ab4ae34-074d-41a2-9e2a-1b37d73dfc42",
+      "name": "Return Quote",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        100,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Quote Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create Controlled Quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Controlled Quote": {
+      "main": [
+        [
+          {
+            "node": "Return Quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a9ebccab-c5b4-4272-ab87-aac1a894af55",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Prototype de devis plomberie et CVC avec références contrôlées." />
+    <title>SwissQuote · Devis assisté, références contrôlées</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="SwissQuote accueil">
+        <span class="brand-mark">SQ</span>
+        <span>SwissQuote</span>
+      </a>
+      <div class="header-meta">
+        <span class="pulse"></span>
+        Catalogue contrôlé
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Prototype plomberie &amp; CVC · Suisse</p>
+          <h1>Un devis rapide.<br /><em>Sans référence inventée.</em></h1>
+          <p class="lede">
+            Une demande en français devient un devis traçable. L’IA comprend l’intention;
+            le catalogue contrôlé décide des références et des prix.
+          </p>
+        </div>
+        <div class="trust-card">
+          <span class="trust-number">0</span>
+          <p>prix généré par le modèle</p>
+          <small>Les inconnues sont bloquées pour validation humaine.</small>
+        </div>
+      </section>
+
+      <section class="workflow" aria-label="Processus">
+        <div><b>01</b><span>Interpréter</span></div>
+        <i></i>
+        <div><b>02</b><span>Vérifier</span></div>
+        <i></i>
+        <div><b>03</b><span>Calculer</span></div>
+        <i></i>
+        <div><b>04</b><span>Générer le PDF</span></div>
+      </section>
+
+      <section class="workspace">
+        <article class="panel input-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Demande d’intervention</p>
+              <h2>Décrivez le besoin</h2>
+            </div>
+            <span class="language-pill">FR</span>
+          </div>
+
+          <form id="quote-form">
+            <label for="request-text">Texte libre</label>
+            <textarea id="request-text" name="request_text" rows="7">Remplacer un mélangeur Hansgrohe Talis E 110 noir mat. Prévoir 2 heures de travail.</textarea>
+
+            <div class="examples">
+              <span>Essayer :</span>
+              <button type="button" data-example="matched">Référence exacte</button>
+              <button type="button" data-example="ambiguous">Variante ambiguë</button>
+              <button type="button" data-example="held">Prix indisponible</button>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label for="labor-hours">Heures <small>(laisser vide pour extraire)</small></label>
+                <input id="labor-hours" name="labor_hours" type="number" min="0" step="0.25" placeholder="Auto" />
+              </div>
+              <label class="check-field">
+                <input id="include-travel" name="include_travel" type="checkbox" checked />
+                <span class="fake-check"></span>
+                <span>Déplacement <small>CHF 45</small></span>
+              </label>
+            </div>
+
+            <button class="primary-button" id="submit-button" type="submit">
+              <span>Générer le devis</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </article>
+
+        <article class="panel output-panel" id="output-panel" aria-live="polite">
+          <div id="empty-state" class="empty-state">
+            <div class="document-icon"><span></span><span></span><span></span></div>
+            <h2>Le devis apparaîtra ici</h2>
+            <p>Les références exactes, les exceptions et le calcul resteront visibles.</p>
+          </div>
+
+          <div id="loading-state" class="loading-state hidden">
+            <div class="loader"></div>
+            <h2>Contrôle du catalogue…</h2>
+            <p>Extraction, rapprochement et calcul en cours.</p>
+          </div>
+
+          <div id="result-state" class="result-state hidden">
+            <div class="result-header">
+              <div>
+                <p class="eyebrow" id="quote-id"></p>
+                <h2>Résultat du contrôle</h2>
+              </div>
+              <span id="quote-status" class="status-pill"></span>
+            </div>
+
+            <p id="parser-note" class="parser-note"></p>
+            <div id="line-items" class="line-items"></div>
+
+            <div class="totals-card">
+              <div><span>Matériel catalogue</span><strong id="materials-catalog"></strong></div>
+              <div><span>Marge matériel · 15 %</span><strong id="materials-margin"></strong></div>
+              <div><span>Main-d’œuvre</span><strong id="labor-total"></strong></div>
+              <div><span>Déplacement</span><strong id="travel-total"></strong></div>
+              <div><span>Sous-total HT</span><strong id="subtotal"></strong></div>
+              <div><span>TVA · 8,1 %</span><strong id="vat-total"></strong></div>
+              <div class="grand-total"><span>Total TTC</span><strong id="grand-total"></strong></div>
+            </div>
+
+            <a class="pdf-button" id="pdf-link" href="#" target="_blank" rel="noopener">
+              Télécharger le devis PDF <span>↓</span>
+            </a>
+          </div>
+
+          <div id="error-state" class="error-state hidden">
+            <b>Le devis n’a pas pu être généré.</b>
+            <p id="error-message"></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="proof-strip">
+        <p>Garde-fous de démonstration</p>
+        <div><b>Traçabilité</b><span>Chaque prix renvoie à sa source.</span></div>
+        <div><b>Fail closed</b><span>Ambigu = à vérifier, jamais à deviner.</span></div>
+        <div><b>Reproductible</b><span>Même entrée, même calcul métier.</span></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Prototype de démonstration · Données publiques limitées</span>
+      <a href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+    </footer>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
+
